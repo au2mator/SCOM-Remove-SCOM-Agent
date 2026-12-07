@@ -7,6 +7,7 @@
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, a2m_ variables, KeyVault/Stored/Other authentication,
 #       multi language mails via Graph API or SMTP, multi language end user texts, log levels)
+# v 2.1 Bugfixes: -ErrorAction Stop for Uninstall-SCOMAgent / Remove-SCOMAgentlessManagedComputer
 #
 # Init Release: 03.02.2020
 # Last Update: 07.12.2026
@@ -1025,7 +1026,8 @@ try {
     if (($Agent)){
         Write-au2matorLog -Type INFO -Text "Full Agent found"
         try {
-            Uninstall-SCOMAgent -Agent $Agent -Confirm:$false
+            # Fix v2.1: -ErrorAction Stop so a failed uninstall lands in the catch block (reported COMPLETED before)
+            Uninstall-SCOMAgent -Agent $Agent -Confirm:$false -ErrorAction Stop
 
             Write-au2matorLog -Type INFO -Text "SCOM Agent removed"
         }
@@ -1044,7 +1046,8 @@ try {
             if (($Agent)){
                 Write-au2matorLog -Type INFO -Text "Agentless Agent found"
                 try {
-                    Remove-SCOMAgentlessManagedComputer -Computer $Agent -Confirm:$false
+                    # Fix v2.1: -ErrorAction Stop so a failed removal lands in the catch block (reported COMPLETED before)
+                    Remove-SCOMAgentlessManagedComputer -Computer $Agent -Confirm:$false -ErrorAction Stop
                     Write-au2matorLog -Type INFO -Text "SCOM Agent removed"
                 }
                 catch {
